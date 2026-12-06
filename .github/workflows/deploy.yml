@@ -19,20 +19,16 @@ permissions:
 jobs:
 
   build-and-test:
-
     name: Python ${{ matrix.python-version }} - Node ${{ matrix.node-version }}
-
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
-
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
         node-version: ["20", "22"]
 
     steps:
-
       - name: Checkout source code
         uses: actions/checkout@v4
 
@@ -66,32 +62,29 @@ jobs:
         run: |
           python -m pytest -v
 
-  
+  secure-secrets-check:
+    name: Verify Secure Secret Injection
+    runs-on: ubuntu-latest
 
-          echo "API_KEY configured successfully"
-          echo "CLOUD_PRODUCTION_TOKEN configured successfully"
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Verify secrets are configured
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+          CLOUD_PRODUCTION_TOKEN: ${{ secrets.CLOUD_PRODUCTION_TOKEN }}
+
+        run: |
+          if [ -z "$API_KEY" ]; then
+            echo "API_KEY is missing"
+            exit 1
+          fi
+
+          if [ -z "$CLOUD_PRODUCTION_TOKEN" ]; then
+            echo "CLOUD_PRODUCTION_TOKEN is missing"
+            exit 1
+          fi
+
+          echo "API_KEY is configured securely"
+          echo "CLOUD_PRODUCTION_TOKEN is configured securely"
           echo "Secret validation successful"
-          
-secure-secrets-check:
-  name: Verify Secure Secret Injection
-  runs-on: ubuntu-latest
-  if: github.event_name == 'push'
-
-  steps:
-    - name: Verify secrets are configured
-      env:
-        API_KEY: ${{ secrets.API_KEY }}
-        CLOUD_PRODUCTION_TOKEN: ${{ secrets.CLOUD_PRODUCTION_TOKEN }}
-      run: |
-        if [ -z "$API_KEY" ]; then
-          echo "API_KEY is missing"
-          exit 1
-        fi
-
-        if [ -z "$CLOUD_PRODUCTION_TOKEN" ]; then
-          echo "CLOUD_PRODUCTION_TOKEN is missing"
-          exit 1
-        fi
-
-        echo "API_KEY is configured securely"
-        echo "CLOUD_PRODUCTION_TOKEN is configured securely"
