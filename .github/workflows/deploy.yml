@@ -66,32 +66,32 @@ jobs:
         run: |
           python -m pytest -v
 
-  secure-secrets-check:
-
-    name: Secure Secret Management
-
-    runs-on: ubuntu-latest
-
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-
-    steps:
-
-      - name: Validate GitHub Secrets
-        env:
-          API_KEY: ${{ secrets.API_KEY }}
-          CLOUD_PRODUCTION_TOKEN: ${{ secrets.CLOUD_PRODUCTION_TOKEN }}
-
-        run: |
-          if [ -z "$API_KEY" ]; then
-            echo "API_KEY is missing"
-            exit 1
-          fi
-
-          if [ -z "$CLOUD_PRODUCTION_TOKEN" ]; then
-            echo "CLOUD_PRODUCTION_TOKEN is missing"
-            exit 1
-          fi
+  
 
           echo "API_KEY configured successfully"
           echo "CLOUD_PRODUCTION_TOKEN configured successfully"
           echo "Secret validation successful"
+          
+secure-secrets-check:
+  name: Verify Secure Secret Injection
+  runs-on: ubuntu-latest
+  if: github.event_name == 'push'
+
+  steps:
+    - name: Verify secrets are configured
+      env:
+        API_KEY: ${{ secrets.API_KEY }}
+        CLOUD_PRODUCTION_TOKEN: ${{ secrets.CLOUD_PRODUCTION_TOKEN }}
+      run: |
+        if [ -z "$API_KEY" ]; then
+          echo "API_KEY is missing"
+          exit 1
+        fi
+
+        if [ -z "$CLOUD_PRODUCTION_TOKEN" ]; then
+          echo "CLOUD_PRODUCTION_TOKEN is missing"
+          exit 1
+        fi
+
+        echo "API_KEY is configured securely"
+        echo "CLOUD_PRODUCTION_TOKEN is configured securely"
